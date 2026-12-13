@@ -54,7 +54,7 @@ To rebuild the book at any time, take the last snapshot at or before it and appl
 
 ## Full archive
 
-[`archive-index.csv`](archive-index.csv) lists the {{SERIES_COUNT}} recurring series Marketlens collects: crypto up or down markets at every cadence, sports leagues, esports, weather cities, equities, commodities and economic releases, plus the large one-off events. The full archive is available through the [Marketlens API](https://marketlens.trade/?{{UTM}}), with Parquet exports by series and time window, candles, order book metrics and the backtest engine. A free key covers 25 million rows a day.
+[`archive-index.csv`](archive-index.csv) lists the {{SERIES_COUNT}} recurring series Marketlens collects: crypto up or down markets at every cadence, sports leagues, esports, weather cities, equities, commodities and economic releases, plus the large one-off events. The full archive is available through the [Marketlens API](https://marketlens.trade/?{{UTM}}), with Parquet exports by series and time window, candles, order book metrics and the backtest engine. A free key reads markets open in the last 7 days, with 2M data rows once; Pro reads the full archive for $39/mo.
 
 More samples: [Bitcoin 5 minute L2 depth, one day](https://huggingface.co/datasets/marketlens/polymarket-btc-5m-l2-depth), [the 2026 World Cup final](https://huggingface.co/datasets/marketlens/polymarket-world-cup-final-2026) and [every resolved market with its outcome](https://huggingface.co/datasets/marketlens/polymarket-resolved-markets) on Hugging Face.
 
