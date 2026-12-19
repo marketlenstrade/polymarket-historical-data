@@ -71,6 +71,8 @@ Each `history-<market>-compact.parquet` file, and each `history()` result, holds
 | `is_reseed` | bool | Snapshot taken after a reconnect |
 | `bids`, `asks` | string | JSON list of `{"price", "size"}` levels, best first, snapshots only |
 
+Each file is the book of the market's first outcome (Up for the up or down markets, the first entry of `outcomes` in `markets.csv`); updates on the second outcome's token are mirrored in at one minus the price with the side flipped. Deltas and trades carry the exchange's timestamp, snapshots the time we captured the book. Polymarket's feed does not report every level removal, so a replay can hold a level that is already gone until the next snapshot, about every 60 seconds: every snapshot is a full book that replaces the state, and when the book crosses, the side updated last is the current one.
+
 `book_at()` rebuilds the book from the last snapshot at or before a time plus the level changes after it. The compact variant is exact at every trade and every snapshot and folds level changes between trades together; `history(market_id, full=True)` keeps every change. Every sample folder also has `markets.csv` (question, outcomes, winning outcome, times, volume) and `snapshots.csv` (best bid, best ask, midpoint, spread and depth per stored book). Crypto folders carry `reference-BTC.parquet`, the Binance trade tape over the same span.
 
 ## Backtesting
