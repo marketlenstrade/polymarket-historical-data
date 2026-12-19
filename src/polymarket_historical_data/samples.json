@@ -1,0 +1,95 @@
+[
+ {
+  "name": "bitcoin-5m-15m-hourly-2026-06-15",
+  "title": "Bitcoin up or down, one day at three cadences",
+  "series": [
+   "btc-up-or-down-5m",
+   "btc-up-or-down-15m",
+   "btc-up-or-down-hourly"
+  ],
+  "date": "2026-06-15",
+  "markets": 408,
+  "rows": 12641833,
+  "bytes": 111209564,
+  "data_start": "2026-06-15T00:00:00Z",
+  "data_end": "2026-06-16T00:07:24Z"
+ },
+ {
+  "name": "mlb-2026-07-05",
+  "title": "MLB, one full day",
+  "series": [
+   "mlb"
+  ],
+  "date": "2026-07-05",
+  "markets": 814,
+  "rows": 994332,
+  "bytes": 19740315,
+  "data_start": "2026-07-04T23:10:00Z",
+  "data_end": "2026-07-05T23:50:14Z"
+ },
+ {
+  "name": "world-cup-final-2026-07-19",
+  "title": "World Cup final day",
+  "series": [
+   "soccer-fifwc"
+  ],
+  "date": "2026-07-19",
+  "markets": 558,
+  "rows": 1813340,
+  "bytes": 35592397,
+  "data_start": "2026-07-18T21:00:00Z",
+  "data_end": "2026-07-19T22:54:14Z"
+ },
+ {
+  "name": "ufc-330-2026-08-16",
+  "title": "UFC 330",
+  "series": [
+   "ufc"
+  ],
+  "date": "2026-08-16",
+  "markets": 69,
+  "rows": 118566,
+  "bytes": 5162511,
+  "data_start": "2026-08-15T21:00:00Z",
+  "data_end": "2026-08-16T05:07:47Z"
+ },
+ {
+  "name": "counter-strike-2026-09-10",
+  "title": "Counter-Strike, one day",
+  "series": [
+   "counter-strike"
+  ],
+  "date": "2026-09-10",
+  "markets": 385,
+  "rows": 1278333,
+  "bytes": 26349072,
+  "data_start": "2026-09-09T17:00:00Z",
+  "data_end": "2026-09-10T23:49:08Z"
+ },
+ {
+  "name": "nyc-weather-2026-07-16",
+  "title": "New York daily temperature, three days",
+  "series": [
+   "nyc-daily-weather"
+  ],
+  "date": "2026-07-16",
+  "markets": 33,
+  "rows": 319831,
+  "bytes": 22396631,
+  "data_start": "2026-07-14T02:07:09Z",
+  "data_end": "2026-07-18T05:19:59Z"
+ },
+ {
+  "name": "apple-weekly-2026-06-12",
+  "title": "Apple weekly price buckets",
+  "series": [
+   "aapl-neg-risk-weekly"
+  ],
+  "date": "2026-06-12",
+  "markets": 11,
+  "rows": 151639,
+  "bytes": 10945578,
+  "data_start": "2026-06-05T22:11:46Z",
+  "data_end": "2026-06-12T20:10:21Z"
+ }
+]

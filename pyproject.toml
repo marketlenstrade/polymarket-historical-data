@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "polymarket-historical-data"
+version = "0.1.0"
+description = "Polymarket historical data in Python: L2 order book snapshots and every price change, trades and outcomes as pandas DataFrames or Parquet. Free sample datasets with no API key; crypto, sports, esports, weather, equities and politics markets from Marketlens, recorded since March 2026."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE-CODE"]
+authors = [{ name = "Marketlens" }]
+keywords = [
+    "polymarket", "polymarket-api", "historical-data", "order-book", "orderbook",
+    "l2", "prediction-markets", "trades", "backtesting", "parquet", "pandas", "market-data",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = ["marketlens>=1.8.15", "pandas>=1.5", "pyarrow>=12"]
+
+[project.urls]
+Homepage = "https://marketlens.trade/polymarket-historical-data?utm_source=pypi&utm_medium=package&utm_campaign=polymarket-historical-data"
+Documentation = "https://marketlens.trade/docs?utm_source=pypi&utm_medium=package&utm_campaign=polymarket-historical-data"
+Repository = "https://github.com/marketlenstrade/polymarket-historical-data"
+
+[project.scripts]
+polymarket-historical-data = "polymarket_historical_data.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/polymarket_historical_data"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/polymarket_historical_data", "README.md", "LICENSE-CODE", "pyproject.toml"]

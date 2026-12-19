@@ -36,6 +36,19 @@ All 385 markets and their outcomes are in `markets.csv`.
 - `markets.csv`: question, outcomes, winning outcome, open, close and settlement times, volume, per market.
 - `snapshots.csv`: best bid, best ask, midpoint, spread and depth per stored order book.
 
+## Load in Python
+
+```python
+import polymarket_historical_data as phd  # pip install polymarket-historical-data
+
+markets = phd.sample_markets("counter-strike-2026-09-10")
+events = phd.sample_history("counter-strike-2026-09-10", "00501c95-3df5-5bb9-8d0e-7964e181a91a")
+trades = events[events.event_type == "trade"]
+book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+```
+
+The files also open directly with pandas, DuckDB or Polars.
+
 ## Backtest
 
 ```python
@@ -64,15 +77,4 @@ result = sdk.backtest(OpeningFader(), ids, initial_cash=10_000, data_dir="counte
 print(result.summary())
 ```
 
-## Load with pandas
-
-```python
-import pandas as pd
-markets = pd.read_csv("counter-strike-2026-09-10/markets.csv")
-events = pd.read_parquet("counter-strike-2026-09-10/history-00501c95-3df5-5bb9-8d0e-7964e181a91a-compact.parquet")
-trades = events[events.event_type == "trade"]
-books = events[events.event_type == "snapshot"]  # bids and asks are JSON strings
-print(len(trades), "trades,", len(books), "books")
-```
-
-Every market since March 2026 at full resolution: [marketlens.trade](https://marketlens.trade/?utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data).
+The full archive, through today: [marketlens.trade](https://marketlens.trade/polymarket-historical-data?utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data).

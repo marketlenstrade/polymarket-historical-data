@@ -42,6 +42,8 @@ INDEX = ROOT / "archive-index.csv"
 
 SITE = "https://marketlens.trade"
 UTM = "utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data"
+REPO = "https://github.com/marketlenstrade/polymarket-historical-data"
+SDK_REPO = "https://github.com/marketlenstrade/marketlens-python"
 CONCURRENCY = 6
 
 
@@ -381,14 +383,15 @@ def replay_snippet(ch: dict) -> str:
     )
 
 
-def pandas_snippet(ch: dict, first_file: str) -> str:
+def load_snippet(ch: dict, first_file: str) -> str:
+    market_id = first_file[len("history-"):-len("-compact.parquet")]
     return (
-        "import pandas as pd\n"
-        f"markets = pd.read_csv(\"{ch['folder']}/markets.csv\")\n"
-        f"events = pd.read_parquet(\"{ch['folder']}/{first_file}\")\n"
+        "import polymarket_historical_data as phd  # pip install polymarket-historical-data\n"
+        "\n"
+        f"markets = phd.sample_markets(\"{ch['folder']}\")\n"
+        f"events = phd.sample_history(\"{ch['folder']}\", \"{market_id}\")\n"
         "trades = events[events.event_type == \"trade\"]\n"
-        "books = events[events.event_type == \"snapshot\"]  # bids and asks are JSON strings\n"
-        "print(len(trades), \"trades,\", len(books), \"books\")"
+        "book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book"
     )
 
 
@@ -441,19 +444,21 @@ def render_chapter_readme(ch: dict) -> str:
         "- `snapshots.csv`: best bid, best ask, midpoint, spread and depth per stored order book"
         + (f", sampled every {cadence // 60} minutes per market." if cadence else "."),
         "",
+        "## Load in Python",
+        "",
+        "```python",
+        load_snippet(ch, first_file),
+        "```",
+        "",
+        "The files also open directly with pandas, DuckDB or Polars.",
+        "",
         "## Backtest",
         "",
         "```python",
         replay_snippet(ch),
         "```",
         "",
-        "## Load with pandas",
-        "",
-        "```python",
-        pandas_snippet(ch, first_file),
-        "```",
-        "",
-        f"Every market since March 2026 at full resolution: [marketlens.trade]({SITE}/?{UTM}).",
+        f"The full archive, through today: [marketlens.trade]({SITE}/polymarket-historical-data?{UTM}).",
         "",
     ]
     return "\n".join(lines)
@@ -466,7 +471,7 @@ def render_root_readme(manifest: dict) -> str:
         w = ch["window"]
         when = (w.get("after") or w.get("resolved_after"))[:10]
         rows.append(
-            f"| [{ch['title']}]({ch['folder']}/) | {', '.join(ch['series'])} | {when} | "
+            f"| [{ch['title']}]({REPO}/tree/main/{ch['folder']}) | {', '.join(ch['series'])} | {when} | "
             f"{fmt_int(ch['markets'])} | {fmt_int(ch['rows'])} | {fmt_bytes(ch['bytes'])} |"
         )
     table = "\n".join(rows)
@@ -481,15 +486,16 @@ def render_root_readme(manifest: dict) -> str:
         "{{ROWS_TOTAL_M}}": f"{(t['rows'] + t['reference_rows']) / 1_000_000:.1f}M",
         "{{ROWS}}": fmt_int(t["rows"]),
         "{{BYTES}}": fmt_bytes(t["bytes"]),
-        "{{SERIES_COUNT}}": str(t["series_in_index"]),
+        "{{SERIES_COUNT}}": fmt_int(t["series_in_index"]),
         "{{GENERATED_ON}}": manifest["generated_at"][:10],
         "{{SDK_VERSION}}": manifest["sdk_version"],
         "{{CHAPTER_TABLE}}": table,
         "{{REPLAY_EXAMPLE}}": replay_snippet(fomc),
-        "{{PANDAS_EXAMPLE}}": pandas_snippet(first, next(f["file"] for f in first["files"] if f["file"].startswith("history-"))),
         "{{FIRST_FOLDER}}": first["folder"],
         "{{SITE}}": SITE,
         "{{UTM}}": UTM,
+        "{{REPO}}": REPO,
+        "{{SDK_REPO}}": SDK_REPO,
     }
     for k, v in subs.items():
         text = text.replace(k, v)
@@ -520,7 +526,16 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="select markets, download nothing")
     ap.add_argument("--index", action="store_true", help="refresh archive-index.csv only")
     ap.add_argument("--render", action="store_true", help="recompute manifest.json and READMEs from the files on disk")
+    ap.add_argument("--readme", action="store_true", help="re-render README.md from manifest.json, no API calls")
     args = ap.parse_args()
+
+    if args.readme:
+        manifest = json.loads(MANIFEST.read_text())
+        manifest["totals"]["series_in_index"] = sum(1 for _ in INDEX.open()) - 1
+        (ROOT / "README.md").write_text(render_root_readme(manifest))
+        for ch in manifest["chapters"]:
+            (ROOT / ch["folder"] / "README.md").write_text(render_chapter_readme(ch))
+        return
 
     sdk = MarketLens()
     targets = json.loads(TARGETS.read_text())["chapters"]

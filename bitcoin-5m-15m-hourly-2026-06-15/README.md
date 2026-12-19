@@ -38,6 +38,19 @@ All 408 markets and their outcomes are in `markets.csv` (Up 205, Down 203).
 - `markets.csv`: question, outcomes, winning outcome, open, close and settlement times, volume, per market.
 - `snapshots.csv`: best bid, best ask, midpoint, spread and depth per stored order book.
 
+## Load in Python
+
+```python
+import polymarket_historical_data as phd  # pip install polymarket-historical-data
+
+markets = phd.sample_markets("bitcoin-5m-15m-hourly-2026-06-15")
+events = phd.sample_history("bitcoin-5m-15m-hourly-2026-06-15", "00f5adf5-00f0-5e5a-b58f-7c750b5479c0")
+trades = events[events.event_type == "trade"]
+book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+```
+
+The files also open directly with pandas, DuckDB or Polars.
+
 ## Backtest
 
 ```python
@@ -66,15 +79,4 @@ result = sdk.backtest(
 print(result.summary())
 ```
 
-## Load with pandas
-
-```python
-import pandas as pd
-markets = pd.read_csv("bitcoin-5m-15m-hourly-2026-06-15/markets.csv")
-events = pd.read_parquet("bitcoin-5m-15m-hourly-2026-06-15/history-00f5adf5-00f0-5e5a-b58f-7c750b5479c0-compact.parquet")
-trades = events[events.event_type == "trade"]
-books = events[events.event_type == "snapshot"]  # bids and asks are JSON strings
-print(len(trades), "trades,", len(books), "books")
-```
-
-Every market since March 2026 at full resolution: [marketlens.trade](https://marketlens.trade/?utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data).
+The full archive, through today: [marketlens.trade](https://marketlens.trade/polymarket-historical-data?utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data).

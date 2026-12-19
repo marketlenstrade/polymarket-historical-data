@@ -1,40 +1,64 @@
 # Polymarket Historical Data
 
-Free Polymarket historical data: order books, trades and outcomes for {{MARKETS}} markets across {{CHAPTERS}} events, {{ROWS_COMPACT}} rows in Parquet with CSV summaries. Each folder is one event with the markets that traded in it, from the first recorded order book to settlement, in the format the [Marketlens](https://marketlens.trade/?{{UTM}}) SDK reads, so a folder can be backtested offline with `pip install marketlens`.
+Polymarket historical data in Python: L2 order books with every price change, trades, prices and outcomes, as pandas DataFrames or Parquet files. The free sample datasets in this repository load with no API key; any other market loads with a free [Marketlens]({{SITE}}/polymarket-historical-data?{{UTM}}) key.
 
-Polymarket's API returns the order book as it is now, not as it was. Marketlens has recorded every order book update on Polymarket since March 1, 2026; this repository is a sample of that archive.
+```bash
+pip install polymarket-historical-data
+```
 
-## Events
+Polymarket's API returns the order book as it is now, not as it was. Marketlens records it as it changes: a full L2 snapshot about every 60 seconds plus every price change between them at millisecond resolution, with every trade and the resolved outcome. Crypto up or down markets and equities are covered since March 2026, sports since June, weather since July, esports and politics since August.
+
+## Quickstart, no API key
+
+```python
+import polymarket_historical_data as phd
+
+phd.samples()  # {{CHAPTERS}} sample events, {{MARKETS}} markets
+markets = phd.sample_markets("ufc-330-2026-08-16")  # question, outcomes, winner, volume
+events = phd.sample_history("ufc-330-2026-08-16", markets.market_id[0])
+trades = events[events.event_type == "trade"]
+book = phd.book_at(events, "2026-08-16T01:00:00Z")  # the L2 book at any moment
+```
+
+## Any market, free API key
+
+Sign in at [marketlens.trade]({{SITE}}/?signin=1&{{UTM}}) to get a free key and export it as `MARKETLENS_API_KEY`. A free key reads every market open in the last 7 days, with 2M data rows once; Pro reads the full archive for $39/mo.
+
+```python
+from datetime import datetime, timedelta, timezone
+import polymarket_historical_data as phd
+
+start = datetime.now(timezone.utc) - timedelta(days=1)
+markets = phd.markets("btc-up-or-down-5m", after=start, before=start + timedelta(hours=1))
+market_id = markets.market_id[0]  # a Polymarket condition id works too
+
+events = phd.history(market_id)  # every book change and trade
+book = phd.order_book(market_id, at=start + timedelta(minutes=2))
+trades = phd.trades(market_id)
+phd.download("btc-up-or-down-5m", after=start, before=start + timedelta(minutes=15), out="data")
+```
+
+Series names come from Polymarket's own: `btc-up-or-down-5m`, `eth-up-or-down-15m`, `nba-2026`, `nfl-2026`, `mlb`, `counter-strike`, `nyc-daily-weather`, `fomc`. [`archive-index.csv`]({{REPO}}/blob/main/archive-index.csv) lists all {{SERIES_COUNT}}.
+
+From the shell:
+
+```bash
+polymarket-historical-data samples
+polymarket-historical-data markets btc-up-or-down-5m --after 2026-12-18 --before 2026-12-19 > markets.csv
+polymarket-historical-data download btc-up-or-down-5m --after 2026-12-18T12:00 --before 2026-12-18T13:00 --out data
+```
+
+## Sample datasets
 
 | Event | Series | Date | Markets | Rows | Size |
 |---|---|---|---|---|---|
 {{CHAPTER_TABLE}}
 
-## Download
-
-```bash
-git clone --depth 1 https://github.com/marketlenstrade/polymarket-historical-data.git
-```
-
-Single files load straight from the raw URL:
-
-```python
-import pandas as pd
-url = "https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/{{FIRST_FOLDER}}/markets.csv"
-markets = pd.read_csv(url)
-```
-
-## Backtest with the Marketlens SDK
-
-A free API key from [marketlens.trade](https://marketlens.trade/?{{UTM}}) is enough: the SDK reads the order book rows from the folder and asks the API only for market metadata, which is not metered.
-
-```python
-{{REPLAY_EXAMPLE}}
-```
+Each folder holds one event's markets from the first recorded order book to settlement, {{ROWS_COMPACT}} rows in total. Clone them all with `git clone --depth 1 {{REPO}}.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
 
 ## Data format
 
-Each `history-<market>-compact.parquet` holds one market's history on a single time base:
+Each `history-<market>-compact.parquet` file, and each `history()` result, holds one market's events on a single time base:
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -46,26 +70,24 @@ Each `history-<market>-compact.parquet` holds one market's history on a single t
 | `is_reseed` | bool | Snapshot taken after a reconnect |
 | `bids`, `asks` | string | JSON list of `{"price", "size"}` levels, best first, snapshots only |
 
-To rebuild the book at any time, take the last snapshot at or before it and apply the deltas that follow in order. This is the trade aligned compact variant: the book is exact at every trade and every snapshot, and level changes between trades are folded together. Every folder also has `markets.csv` (question, outcomes, winning outcome, times, volume) and `snapshots.csv` (best bid, best ask, midpoint, spread, depth per stored book). Crypto folders carry `reference-BTC.parquet`, the Binance trade tape over the same span.
+`book_at()` rebuilds the book from the last snapshot at or before a time plus the level changes after it. The compact variant is exact at every trade and every snapshot and folds level changes between trades together; `history(market_id, full=True)` keeps every change. Every sample folder also has `markets.csv` (question, outcomes, winning outcome, times, volume) and `snapshots.csv` (best bid, best ask, midpoint, spread and depth per stored book). Crypto folders carry `reference-BTC.parquet`, the Binance trade tape over the same span.
+
+## Backtesting
+
+A sample folder in a clone of this repository, or the folder `download()` writes, replays tick by tick in the [Marketlens SDK]({{SDK_REPO}}) backtest engine, with simulated fills, queue position, latency and fees:
 
 ```python
-{{PANDAS_EXAMPLE}}
+{{REPLAY_EXAMPLE}}
 ```
-
-## Full archive
-
-[`archive-index.csv`](archive-index.csv) lists the {{SERIES_COUNT}} recurring series Marketlens collects: crypto up or down markets at every cadence, sports leagues, esports, weather cities, equities, commodities and economic releases, plus the large one-off events. The full archive is available through the [Marketlens API](https://marketlens.trade/?{{UTM}}), with Parquet exports by series and time window, candles, order book metrics and the backtest engine. A free key reads markets open in the last 7 days, with 2M data rows once; Pro reads the full archive for $39/mo.
-
-More samples: [Bitcoin 5 minute L2 depth, one day](https://huggingface.co/datasets/marketlens/polymarket-btc-5m-l2-depth), [the 2026 World Cup final](https://huggingface.co/datasets/marketlens/polymarket-world-cup-final-2026) and [every resolved market with its outcome](https://huggingface.co/datasets/marketlens/polymarket-resolved-markets) on Hugging Face.
 
 ## FAQ
 
-**Does Polymarket provide historical data?** Not for the order book. The Gamma and CLOB APIs return live markets and the current book, and the prices history endpoint returns a sampled price line. Order book history exists only where it was recorded while the market was live.
+**Does Polymarket provide historical order book data?** No. The Gamma and CLOB APIs return live markets and the current book, and the prices history endpoint returns a sampled price line. Order book history exists only where someone recorded it while the market was live.
 
-**Is the data available as CSV?** Yes: `markets.csv` and `snapshots.csv` in every folder. The Parquet files open with pandas, DuckDB, Polars or R.
+**Is the data available as CSV?** The sample folders carry `markets.csv` and `snapshots.csv`. Every result is a pandas DataFrame, so `.to_csv()` writes any of it.
 
-**Can I backtest Polymarket strategies on this?** Yes. Pass a folder as `data_dir` to `client.backtest` and the engine replays the books tick by tick with simulated fills, queue position, latency and fees. Each folder's README has the exact call.
+**What does it cost?** The samples are free with no key. A free key reads every market open in the last 7 days with 2M data rows once. Pro reads the full archive for $39/mo.
 
 ## License
 
-Data is released under [CC BY 4.0](LICENSE); attribute as "Marketlens, https://marketlens.trade". Citation details are in [`CITATION.cff`](CITATION.cff). Built with [`tools/build.py`](tools/build.py) from [`targets.json`](targets.json) using SDK {{SDK_VERSION}}.
+Code is MIT ([`LICENSE-CODE`]({{REPO}}/blob/main/LICENSE-CODE)). Data is released under CC BY 4.0 ([`LICENSE`]({{REPO}}/blob/main/LICENSE)); attribute as "Marketlens, https://marketlens.trade". Citation details are in [`CITATION.cff`]({{REPO}}/blob/main/CITATION.cff). The samples are built with `tools/build.py` from `targets.json` using SDK {{SDK_VERSION}}.

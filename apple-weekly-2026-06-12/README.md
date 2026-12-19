@@ -32,6 +32,19 @@ One week of the Apple closing price buckets (week ending June 12, 2026), one mar
 - `markets.csv`: question, outcomes, winning outcome, open, close and settlement times, volume, per market.
 - `snapshots.csv`: best bid, best ask, midpoint, spread and depth per stored order book, sampled every 5 minutes per market.
 
+## Load in Python
+
+```python
+import polymarket_historical_data as phd  # pip install polymarket-historical-data
+
+markets = phd.sample_markets("apple-weekly-2026-06-12")
+events = phd.sample_history("apple-weekly-2026-06-12", "44492cfd-eff0-55fb-91ab-839ad2874001")
+trades = events[events.event_type == "trade"]
+book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+```
+
+The files also open directly with pandas, DuckDB or Polars.
+
 ## Backtest
 
 ```python
@@ -60,15 +73,4 @@ result = sdk.backtest(OpeningFader(), ids, initial_cash=10_000, data_dir="apple-
 print(result.summary())
 ```
 
-## Load with pandas
-
-```python
-import pandas as pd
-markets = pd.read_csv("apple-weekly-2026-06-12/markets.csv")
-events = pd.read_parquet("apple-weekly-2026-06-12/history-44492cfd-eff0-55fb-91ab-839ad2874001-compact.parquet")
-trades = events[events.event_type == "trade"]
-books = events[events.event_type == "snapshot"]  # bids and asks are JSON strings
-print(len(trades), "trades,", len(books), "books")
-```
-
-Every market since March 2026 at full resolution: [marketlens.trade](https://marketlens.trade/?utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data).
+The full archive, through today: [marketlens.trade](https://marketlens.trade/polymarket-historical-data?utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data).
