@@ -79,6 +79,9 @@ def fmt_usd(v: float) -> str:
 
 # --- market selection ---------------------------------------------------------
 
+SERIES_OF: dict[str, str] = {}
+
+
 def select_markets(sdk: MarketLens, chapter: dict) -> list:
     """The markets a chapter covers, as SDK Market objects."""
     if chapter["mode"] == "series_window":
@@ -88,11 +91,16 @@ def select_markets(sdk: MarketLens, chapter: dict) -> list:
         return out
     if chapter["mode"] == "market_list":
         before = _coerce_timestamp(chapter["resolved_before"]) - 1
-        found = sdk.markets.list(
-            series_id=chapter["series"], status="resolved",
-            resolved_after=chapter["resolved_after"], resolved_before=before,
-            limit=2000,
-        ).to_list()
+        series = chapter["series"] if isinstance(chapter["series"], list) else [chapter["series"]]
+        found = []
+        for slug in series:
+            got = sdk.markets.list(
+                series_id=slug, status="resolved",
+                resolved_after=chapter["resolved_after"], resolved_before=before,
+                limit=2000,
+            ).to_list()
+            SERIES_OF.update({m.id: slug for m in got})
+            found += got
         return [m for m in found if m.winning_outcome is not None]
     raise ValueError(f"unknown mode {chapter['mode']!r}")
 
@@ -312,7 +320,8 @@ def chapter_facts(chapter: dict, folder: Path, markets: list, series_of: dict, s
         "title": chapter["title"],
         "blurb": chapter["blurb"],
         "mode": chapter["mode"],
-        "series": chapter["series"] if isinstance(chapter["series"], list) else [chapter["series"]],
+        "series": [x for x in (chapter["series"] if isinstance(chapter["series"], list) else [chapter["series"]])
+                   if x in set(series_of.get(m.id) for m in markets) or chapter["mode"] == "series_window"],
         "window": {k: chapter[k] for k in ("after", "before", "resolved_after", "resolved_before") if k in chapter},
         "reference": chapter.get("reference"),
         "note": chapter.get("note"),
@@ -361,17 +370,6 @@ sdk = MarketLens()  # reads MARKETLENS_API_KEY, a free key is enough'''
 
 def replay_snippet(ch: dict) -> str:
     folder = ch["folder"]
-    if ch["mode"] == "series_window":
-        w = ch["window"]
-        return (
-            f"{STRATEGY}\n"
-            f"result = sdk.backtest(\n"
-            f"    OpeningFader(), \"{ch['series'][0]}\", initial_cash=10_000,\n"
-            f"    after=\"{w['after']}\", before=\"{w['before']}\",\n"
-            f"    data_dir=\"{folder}\",\n"
-            f")\n"
-            f"print(result.summary())"
-        )
     return (
         f"import csv\n"
         f"{STRATEGY}\n"
@@ -391,7 +389,7 @@ def load_snippet(ch: dict, first_file: str) -> str:
         f"markets = phd.sample_markets(\"{ch['folder']}\")\n"
         f"events = phd.sample_history(\"{ch['folder']}\", \"{market_id}\")\n"
         "trades = events[events.event_type == \"trade\"]\n"
-        "book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book"
+        "book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade"
     )
 
 
@@ -502,6 +500,20 @@ def render_root_readme(manifest: dict) -> str:
     return text
 
 
+def write_sample_index(manifest: dict) -> None:
+    """The package's sample list (src/polymarket_historical_data/samples.json)."""
+    out = []
+    for c in manifest["chapters"]:
+        w = c["window"]
+        out.append({
+            "name": c["folder"], "title": c["title"], "series": c["series"],
+            "date": (w.get("after") or w.get("resolved_after"))[:10],
+            "markets": c["markets"], "rows": c["rows"], "bytes": c["bytes"],
+            "data_start": c["data_start"], "data_end": c["data_end"],
+        })
+    (ROOT / "src" / "polymarket_historical_data" / "samples.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
 # --- archive index ------------------------------------------------------------
 
 def write_index(sdk: MarketLens) -> int:
@@ -532,6 +544,12 @@ def main() -> None:
     if args.readme:
         manifest = json.loads(MANIFEST.read_text())
         manifest["totals"]["series_in_index"] = sum(1 for _ in INDEX.open()) - 1
+        words = {c["folder"]: c for c in json.loads(TARGETS.read_text())["chapters"]}
+        for ch in manifest["chapters"]:
+            if ch["folder"] in words:
+                ch["title"], ch["blurb"] = words[ch["folder"]]["title"], words[ch["folder"]]["blurb"]
+        MANIFEST.write_text(json.dumps(manifest, indent=1) + "\n")
+        write_sample_index(manifest)
         (ROOT / "README.md").write_text(render_root_readme(manifest))
         for ch in manifest["chapters"]:
             (ROOT / ch["folder"] / "README.md").write_text(render_chapter_readme(ch))
@@ -557,7 +575,7 @@ def main() -> None:
                 for m in sdk.series.walk(slug, after=ch["after"], before=ch["before"]):
                     series_of[m.id] = slug
         else:
-            series_of = {m.id: ch["series"] for m in markets}
+            series_of = {m.id: SERIES_OF.get(m.id, ch["series"]) for m in markets}
         print(f"{ch['folder']}: {len(markets)} markets selected")
         if args.dry_run:
             continue
@@ -614,6 +632,7 @@ def main() -> None:
         "chapters": chapters,
     }
     MANIFEST.write_text(json.dumps(manifest, indent=1) + "\n")
+    write_sample_index(manifest)
     (ROOT / "README.md").write_text(render_root_readme(manifest))
     t = manifest["totals"]
     print(f"total: {t['chapters']} chapters, {fmt_int(t['markets'])} markets, {fmt_int(t['rows'])} rows, {fmt_bytes(t['bytes'])}")

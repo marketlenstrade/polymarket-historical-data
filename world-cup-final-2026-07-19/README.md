@@ -1,4 +1,4 @@
-# World Cup final day
+# Polymarket World Cup final markets, July 19, 2026
 
 World Cup markets that settled on the day of the final (Spain vs Argentina, July 19, 2026): winner, exact score, totals, corners, halves and player props.
 
@@ -44,7 +44,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("world-cup-final-2026-07-19")
 events = phd.sample_history("world-cup-final-2026-07-19", "0001cbf5-1e18-5ee3-ad21-0b2072303f98")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.

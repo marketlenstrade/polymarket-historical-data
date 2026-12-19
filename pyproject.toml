@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "polymarket-historical-data"
-version = "0.1.0"
+version = "0.1.1"
 description = "Polymarket historical data in Python: L2 order book snapshots and every price change, trades and outcomes as pandas DataFrames or Parquet. Free sample datasets with no API key; crypto, sports, esports, weather, equities and politics markets from Marketlens, recorded since March 2026."
 readme = "README.md"
 requires-python = ">=3.10"

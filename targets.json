@@ -1,8 +1,51 @@
 {
   "chapters": [
     {
+      "folder": "bitcoin-5m-2026-12-12",
+      "title": "Polymarket Bitcoin up or down 5 minute markets, December 12, 2026",
+      "mode": "series_window",
+      "series": [
+        "btc-up-or-down-5m"
+      ],
+      "after": "2026-12-12T00:00:00Z",
+      "before": "2026-12-13T00:00:00Z",
+      "reference": "BTC",
+      "blurb": "Every Bitcoin up or down 5 minute market of December 12, 2026 (UTC), with the Binance BTC trade tape of the day in reference-BTC.parquet."
+    },
+    {
+      "folder": "weather-12-cities-2026-12-13",
+      "title": "Polymarket daily temperature markets in 9 cities, December 12 and 13, 2026",
+      "mode": "market_list",
+      "series": [
+        "hong-kong-daily-weather",
+        "tokyo-daily-weather",
+        "wellington-daily-weather",
+        "london-daily-weather",
+        "nyc-daily-weather",
+        "madrid-daily-weather",
+        "paris-daily-weather",
+        "shanghai-daily-weather",
+        "los-angeles-daily-weather",
+        "seoul-daily-weather",
+        "sao-paulo-daily-weather",
+        "munich-daily-weather"
+      ],
+      "resolved_after": "2026-12-13T00:00:00Z",
+      "resolved_before": "2026-12-14T00:00:00Z",
+      "blurb": "The daily high temperature markets of 9 of the most requested cities that settled on December 13, 2026: London, New York, Los Angeles, Sao Paulo and Hong Kong for December 12, Tokyo, Seoul, Shanghai and Wellington for December 13, one market per temperature band. Madrid, Paris and Munich were left out because their recorded books have gaps that day."
+    },
+    {
+      "folder": "nba-2026-12-12",
+      "title": "Polymarket NBA markets, December 12, 2026",
+      "mode": "market_list",
+      "series": "nba-2026",
+      "resolved_after": "2026-12-12T12:00:00Z",
+      "resolved_before": "2026-12-13T12:00:00Z",
+      "blurb": "NBA markets from the 8 games of December 12, 2026 (US time): point spreads, totals and moneylines."
+    },
+    {
       "folder": "bitcoin-5m-15m-hourly-2026-06-15",
-      "title": "Bitcoin up or down, one day at three cadences",
+      "title": "Polymarket Bitcoin up or down 5 minute, 15 minute and hourly markets, June 15, 2026",
       "mode": "series_window",
       "series": [
         "btc-up-or-down-5m",
@@ -16,7 +59,7 @@
     },
     {
       "folder": "mlb-2026-07-05",
-      "title": "MLB, one full day",
+      "title": "Polymarket MLB markets, July 5, 2026",
       "mode": "market_list",
       "series": "mlb",
       "resolved_after": "2026-07-05T00:00:00Z",
@@ -25,7 +68,7 @@
     },
     {
       "folder": "world-cup-final-2026-07-19",
-      "title": "World Cup final day",
+      "title": "Polymarket World Cup final markets, July 19, 2026",
       "mode": "market_list",
       "series": "soccer-fifwc",
       "resolved_after": "2026-07-19T00:00:00Z",
@@ -34,7 +77,7 @@
     },
     {
       "folder": "ufc-330-2026-08-16",
-      "title": "UFC 330",
+      "title": "Polymarket UFC 330 markets, August 15, 2026",
       "mode": "market_list",
       "series": "ufc",
       "resolved_after": "2026-08-16T00:00:00Z",
@@ -43,7 +86,7 @@
     },
     {
       "folder": "counter-strike-2026-09-10",
-      "title": "Counter-Strike, one day",
+      "title": "Polymarket Counter-Strike markets, September 10, 2026",
       "mode": "market_list",
       "series": "counter-strike",
       "resolved_after": "2026-09-10T00:00:00Z",
@@ -52,7 +95,7 @@
     },
     {
       "folder": "nyc-weather-2026-07-16",
-      "title": "New York daily temperature, three days",
+      "title": "Polymarket NYC daily temperature markets, July 16 to 18, 2026",
       "mode": "market_list",
       "series": "nyc-daily-weather",
       "resolved_after": "2026-07-16T00:00:00Z",
@@ -61,7 +104,7 @@
     },
     {
       "folder": "apple-weekly-2026-06-12",
-      "title": "Apple weekly price buckets",
+      "title": "Polymarket Apple weekly price markets, week of June 12, 2026",
       "mode": "market_list",
       "series": "aapl-neg-risk-weekly",
       "resolved_after": "2026-06-12T00:00:00Z",

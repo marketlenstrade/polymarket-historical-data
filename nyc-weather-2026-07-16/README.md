@@ -1,4 +1,4 @@
-# New York daily temperature, three days
+# Polymarket NYC daily temperature markets, July 16 to 18, 2026
 
 The New York daily high temperature buckets for July 16, 17 and 18, 2026: eleven markets per day, one per temperature band.
 
@@ -43,7 +43,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("nyc-weather-2026-07-16")
 events = phd.sample_history("nyc-weather-2026-07-16", "01a77489-79e6-55b6-95f0-a47778dd0bcf")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.

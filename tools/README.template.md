@@ -13,11 +13,12 @@ Polymarket's API returns the order book as it is now, not as it was. Marketlens 
 ```python
 import polymarket_historical_data as phd
 
-phd.samples()  # {{CHAPTERS}} sample events, {{MARKETS}} markets
-markets = phd.sample_markets("ufc-330-2026-08-16")  # question, outcomes, winner, volume
-events = phd.sample_history("ufc-330-2026-08-16", markets.market_id[0])
+phd.samples()  # {{CHAPTERS}} samples, {{MARKETS}} markets: crypto, sports, esports, weather, equities
+markets = phd.sample_markets("bitcoin-5m-2026-12-12")  # every BTC 5 minute window of the day
+window = markets[markets.open_time == "2026-12-12T15:00:00Z"].iloc[0]
+events = phd.sample_history("bitcoin-5m-2026-12-12", window.market_id)
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, "2026-08-16T01:00:00Z")  # the L2 book at any moment
+book = phd.book_at(events, "2026-12-12T15:02:30Z")  # the L2 book at any moment
 ```
 
 ## Any market, free API key
@@ -50,11 +51,11 @@ polymarket-historical-data download btc-up-or-down-5m --after 2026-12-18T12:00 -
 
 ## Sample datasets
 
-| Event | Series | Date | Markets | Rows | Size |
+| Sample | Series | Date | Markets | Rows | Size |
 |---|---|---|---|---|---|
 {{CHAPTER_TABLE}}
 
-Each folder holds one event's markets from the first recorded order book to settlement, {{ROWS_COMPACT}} rows in total. Clone them all with `git clone --depth 1 {{REPO}}.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
+Each folder holds one day or one event of markets, every market from its first recorded order book to settlement, {{ROWS_COMPACT}} rows in total. Clone them all with `git clone --depth 1 {{REPO}}.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
 
 ## Data format
 

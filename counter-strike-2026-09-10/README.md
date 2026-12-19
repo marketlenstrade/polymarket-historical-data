@@ -1,4 +1,4 @@
-# Counter-Strike, one day
+# Polymarket Counter-Strike markets, September 10, 2026
 
 Counter-Strike markets that settled on September 10, 2026: match winners, map winners and map spreads from PGL Masters Bucharest and FISSURE Playground.
 
@@ -44,7 +44,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("counter-strike-2026-09-10")
 events = phd.sample_history("counter-strike-2026-09-10", "00501c95-3df5-5bb9-8d0e-7964e181a91a")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.

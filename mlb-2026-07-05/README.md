@@ -1,4 +1,4 @@
-# MLB, one full day
+# Polymarket MLB markets, July 5, 2026
 
 Every MLB market that settled on July 5, 2026: moneylines, run lines, totals and first five innings for the full slate.
 
@@ -44,7 +44,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("mlb-2026-07-05")
 events = phd.sample_history("mlb-2026-07-05", "005980df-3a4b-5463-a4d7-6c0eb6905666")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.

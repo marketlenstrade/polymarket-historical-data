@@ -13,11 +13,12 @@ Polymarket's API returns the order book as it is now, not as it was. Marketlens 
 ```python
 import polymarket_historical_data as phd
 
-phd.samples()  # 7 sample events, 2,278 markets
-markets = phd.sample_markets("ufc-330-2026-08-16")  # question, outcomes, winner, volume
-events = phd.sample_history("ufc-330-2026-08-16", markets.market_id[0])
+phd.samples()  # 10 samples, 3,100 markets: crypto, sports, esports, weather, equities
+markets = phd.sample_markets("bitcoin-5m-2026-12-12")  # every BTC 5 minute window of the day
+window = markets[markets.open_time == "2026-12-12T15:00:00Z"].iloc[0]
+events = phd.sample_history("bitcoin-5m-2026-12-12", window.market_id)
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, "2026-08-16T01:00:00Z")  # the L2 book at any moment
+book = phd.book_at(events, "2026-12-12T15:02:30Z")  # the L2 book at any moment
 ```
 
 ## Any market, free API key
@@ -50,17 +51,20 @@ polymarket-historical-data download btc-up-or-down-5m --after 2026-12-18T12:00 -
 
 ## Sample datasets
 
-| Event | Series | Date | Markets | Rows | Size |
+| Sample | Series | Date | Markets | Rows | Size |
 |---|---|---|---|---|---|
-| [Bitcoin up or down, one day at three cadences](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/bitcoin-5m-15m-hourly-2026-06-15) | btc-up-or-down-5m, btc-up-or-down-15m, btc-up-or-down-hourly | 2026-06-15 | 408 | 12,641,833 | 111.2 MB |
-| [MLB, one full day](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/mlb-2026-07-05) | mlb | 2026-07-05 | 814 | 994,332 | 19.7 MB |
-| [World Cup final day](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/world-cup-final-2026-07-19) | soccer-fifwc | 2026-07-19 | 558 | 1,813,340 | 35.6 MB |
-| [UFC 330](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/ufc-330-2026-08-16) | ufc | 2026-08-16 | 69 | 118,566 | 5.2 MB |
-| [Counter-Strike, one day](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/counter-strike-2026-09-10) | counter-strike | 2026-09-10 | 385 | 1,278,333 | 26.3 MB |
-| [New York daily temperature, three days](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/nyc-weather-2026-07-16) | nyc-daily-weather | 2026-07-16 | 33 | 319,831 | 22.4 MB |
-| [Apple weekly price buckets](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/apple-weekly-2026-06-12) | aapl-neg-risk-weekly | 2026-06-12 | 11 | 151,639 | 10.9 MB |
+| [Polymarket Bitcoin up or down 5 minute markets, December 12, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/bitcoin-5m-2026-12-12) | btc-up-or-down-5m | 2026-12-12 | 285 | 6,271,191 | 61.3 MB |
+| [Polymarket daily temperature markets in 9 cities, December 12 and 13, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/weather-12-cities-2026-12-13) | hong-kong-daily-weather, tokyo-daily-weather, wellington-daily-weather, london-daily-weather, nyc-daily-weather, shanghai-daily-weather, los-angeles-daily-weather, seoul-daily-weather, sao-paulo-daily-weather | 2026-12-13 | 98 | 564,349 | 72.1 MB |
+| [Polymarket NBA markets, December 12, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/nba-2026-12-12) | nba-2026 | 2026-12-12 | 439 | 591,583 | 24.0 MB |
+| [Polymarket Bitcoin up or down 5 minute, 15 minute and hourly markets, June 15, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/bitcoin-5m-15m-hourly-2026-06-15) | btc-up-or-down-5m, btc-up-or-down-15m, btc-up-or-down-hourly | 2026-06-15 | 408 | 12,641,833 | 111.2 MB |
+| [Polymarket MLB markets, July 5, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/mlb-2026-07-05) | mlb | 2026-07-05 | 814 | 994,332 | 19.7 MB |
+| [Polymarket World Cup final markets, July 19, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/world-cup-final-2026-07-19) | soccer-fifwc | 2026-07-19 | 558 | 1,813,340 | 35.6 MB |
+| [Polymarket UFC 330 markets, August 15, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/ufc-330-2026-08-16) | ufc | 2026-08-16 | 69 | 118,566 | 5.2 MB |
+| [Polymarket Counter-Strike markets, September 10, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/counter-strike-2026-09-10) | counter-strike | 2026-09-10 | 385 | 1,278,333 | 26.3 MB |
+| [Polymarket NYC daily temperature markets, July 16 to 18, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/nyc-weather-2026-07-16) | nyc-daily-weather | 2026-07-16 | 33 | 319,831 | 22.4 MB |
+| [Polymarket Apple weekly price markets, week of June 12, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/apple-weekly-2026-06-12) | aapl-neg-risk-weekly | 2026-06-12 | 11 | 151,639 | 10.9 MB |
 
-Each folder holds one event's markets from the first recorded order book to settlement, 17.3 million rows in total. Clone them all with `git clone --depth 1 https://github.com/marketlenstrade/polymarket-historical-data.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
+Each folder holds one day or one event of markets, every market from its first recorded order book to settlement, 24.7 million rows in total. Clone them all with `git clone --depth 1 https://github.com/marketlenstrade/polymarket-historical-data.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
 
 ## Data format
 
@@ -101,10 +105,10 @@ class OpeningFader(Strategy):
         self._entered = True
 
 sdk = MarketLens()  # reads MARKETLENS_API_KEY, a free key is enough
-with open("mlb-2026-07-05/markets.csv") as f:
+with open("weather-12-cities-2026-12-13/markets.csv") as f:
     rows = sorted(csv.DictReader(f), key=lambda r: -float(r["volume_usd"]))
     ids = [r["market_id"] for r in rows[:100]]  # the 100 largest markets
-result = sdk.backtest(OpeningFader(), ids, initial_cash=10_000, data_dir="mlb-2026-07-05")
+result = sdk.backtest(OpeningFader(), ids, initial_cash=10_000, data_dir="weather-12-cities-2026-12-13")
 print(result.summary())
 ```
 
@@ -118,4 +122,4 @@ print(result.summary())
 
 ## License
 
-Code is MIT ([`LICENSE-CODE`](https://github.com/marketlenstrade/polymarket-historical-data/blob/main/LICENSE-CODE)). Data is released under CC BY 4.0 ([`LICENSE`](https://github.com/marketlenstrade/polymarket-historical-data/blob/main/LICENSE)); attribute as "Marketlens, https://marketlens.trade". Citation details are in [`CITATION.cff`](https://github.com/marketlenstrade/polymarket-historical-data/blob/main/CITATION.cff). The samples are built with `tools/build.py` from `targets.json` using SDK 1.8.3.
+Code is MIT ([`LICENSE-CODE`](https://github.com/marketlenstrade/polymarket-historical-data/blob/main/LICENSE-CODE)). Data is released under CC BY 4.0 ([`LICENSE`](https://github.com/marketlenstrade/polymarket-historical-data/blob/main/LICENSE)); attribute as "Marketlens, https://marketlens.trade". Citation details are in [`CITATION.cff`](https://github.com/marketlenstrade/polymarket-historical-data/blob/main/CITATION.cff). The samples are built with `tools/build.py` from `targets.json` using SDK 1.8.15.

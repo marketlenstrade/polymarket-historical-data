@@ -27,7 +27,7 @@ from typing import Any, Iterable
 
 import pandas as pd
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "samples", "sample_markets", "sample_snapshots", "sample_history",
     "markets", "history", "trades", "order_book", "download", "book_at",
@@ -40,8 +40,22 @@ CACHE = Path(os.environ.get("PHD_CACHE", Path.home() / ".cache" / "polymarket-hi
 
 # --- sample datasets, no key ----------------------------------------------------
 
+_INDEX: list[dict] | None = None
+
+
 def _sample_index() -> list[dict]:
-    return json.loads(resources.files(__package__).joinpath("samples.json").read_text())
+    """The sample list from the repository, so new samples need no release;
+    the copy bundled with the package when offline."""
+    global _INDEX
+    if _INDEX is None:
+        try:
+            req = urllib.request.Request(f"{REPO_RAW}/src/polymarket_historical_data/samples.json",
+                                         headers={"User-Agent": _user_agent()})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                _INDEX = json.loads(r.read())
+        except Exception:
+            _INDEX = json.loads(resources.files(__package__).joinpath("samples.json").read_text())
+    return _INDEX
 
 
 def samples() -> pd.DataFrame:

@@ -1,4 +1,4 @@
-# UFC 330
+# Polymarket UFC 330 markets, August 15, 2026
 
 UFC 330 (Makhachev vs Machado Garry, August 15, 2026): fight winners, method of victory and round totals across the card.
 
@@ -44,7 +44,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("ufc-330-2026-08-16")
 events = phd.sample_history("ufc-330-2026-08-16", "081c22e1-d521-5a76-82d9-466945085201")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.

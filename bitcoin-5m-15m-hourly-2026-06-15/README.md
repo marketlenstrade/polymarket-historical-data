@@ -1,4 +1,4 @@
-# Bitcoin up or down, one day at three cadences
+# Polymarket Bitcoin up or down 5 minute, 15 minute and hourly markets, June 15, 2026
 
 Every 5 minute, 15 minute and hourly Bitcoin up or down market of June 15, 2026 (UTC), with the Binance BTC trade tape of the day in reference-BTC.parquet.
 
@@ -46,7 +46,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("bitcoin-5m-15m-hourly-2026-06-15")
 events = phd.sample_history("bitcoin-5m-15m-hourly-2026-06-15", "00f5adf5-00f0-5e5a-b58f-7c750b5479c0")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.
@@ -54,6 +54,7 @@ The files also open directly with pandas, DuckDB or Polars.
 ## Backtest
 
 ```python
+import csv
 from marketlens import MarketLens
 from marketlens.backtest import Strategy
 
@@ -71,11 +72,10 @@ class OpeningFader(Strategy):
         self._entered = True
 
 sdk = MarketLens()  # reads MARKETLENS_API_KEY, a free key is enough
-result = sdk.backtest(
-    OpeningFader(), "btc-up-or-down-5m", initial_cash=10_000,
-    after="2026-06-15T00:00:00Z", before="2026-06-16T00:00:00Z",
-    data_dir="bitcoin-5m-15m-hourly-2026-06-15",
-)
+with open("bitcoin-5m-15m-hourly-2026-06-15/markets.csv") as f:
+    rows = sorted(csv.DictReader(f), key=lambda r: -float(r["volume_usd"]))
+    ids = [r["market_id"] for r in rows[:100]]  # the 100 largest markets
+result = sdk.backtest(OpeningFader(), ids, initial_cash=10_000, data_dir="bitcoin-5m-15m-hourly-2026-06-15")
 print(result.summary())
 ```
 

@@ -1,4 +1,4 @@
-# Apple weekly price buckets
+# Polymarket Apple weekly price markets, week of June 12, 2026
 
 One week of the Apple closing price buckets (week ending June 12, 2026), one market per price band.
 
@@ -40,7 +40,7 @@ import polymarket_historical_data as phd  # pip install polymarket-historical-da
 markets = phd.sample_markets("apple-weekly-2026-06-12")
 events = phd.sample_history("apple-weekly-2026-06-12", "44492cfd-eff0-55fb-91ab-839ad2874001")
 trades = events[events.event_type == "trade"]
-book = phd.book_at(events, events.t.iloc[-1])  # the last L2 book
+book = phd.book_at(events, trades.t.iloc[len(trades) // 2])  # the L2 book at the median trade
 ```
 
 The files also open directly with pandas, DuckDB or Polars.
