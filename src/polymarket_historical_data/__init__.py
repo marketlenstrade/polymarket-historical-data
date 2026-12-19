@@ -27,7 +27,7 @@ from typing import Any, Iterable
 
 import pandas as pd
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = [
     "samples", "sample_markets", "sample_snapshots", "sample_history",
     "markets", "history", "trades", "order_book", "download", "book_at",
@@ -48,13 +48,16 @@ def _sample_index() -> list[dict]:
     the copy bundled with the package when offline."""
     global _INDEX
     if _INDEX is None:
+        bundled = json.loads(resources.files(__package__).joinpath("samples.json").read_text())
         try:
             req = urllib.request.Request(f"{REPO_RAW}/src/polymarket_historical_data/samples.json",
                                          headers={"User-Agent": _user_agent()})
             with urllib.request.urlopen(req, timeout=5) as r:
-                _INDEX = json.loads(r.read())
+                remote = json.loads(r.read())
         except Exception:
-            _INDEX = json.loads(resources.files(__package__).joinpath("samples.json").read_text())
+            remote = []
+        names = {s["name"] for s in remote}
+        _INDEX = remote + [s for s in bundled if s["name"] not in names]
     return _INDEX
 
 
