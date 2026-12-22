@@ -64,7 +64,7 @@ polymarket-historical-data download btc-up-or-down-5m --after 2026-12-18T12:00 -
 | [Polymarket NYC daily temperature markets, July 16 to 18, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/nyc-weather-2026-07-16) | nyc-daily-weather | 2026-07-16 | 33 | 319,831 | 22.4 MB |
 | [Polymarket Apple weekly price markets, week of June 12, 2026](https://github.com/marketlenstrade/polymarket-historical-data/tree/main/apple-weekly-2026-06-12) | aapl-neg-risk-weekly | 2026-06-12 | 11 | 151,639 | 10.9 MB |
 
-Each folder holds one day or one event of markets, every market from its first recorded order book to settlement, 24.7 million rows in total. Clone them all with `git clone --depth 1 https://github.com/marketlenstrade/polymarket-historical-data.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
+Each folder holds one day or one event of markets, every market from its first recorded order book to settlement, 24.7 million rows in total. Clone them all with `git clone --depth 1 https://github.com/marketlenstrade/polymarket-historical-data.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`. The [download guide](https://marketlensdata.com/bulk-download) shows how to load a whole folder into one table.
 
 ## Data format
 

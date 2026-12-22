@@ -55,7 +55,7 @@ polymarket-historical-data download btc-up-or-down-5m --after 2026-12-18T12:00 -
 |---|---|---|---|---|---|
 {{CHAPTER_TABLE}}
 
-Each folder holds one day or one event of markets, every market from its first recorded order book to settlement, {{ROWS_COMPACT}} rows in total. Clone them all with `git clone --depth 1 {{REPO}}.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`.
+Each folder holds one day or one event of markets, every market from its first recorded order book to settlement, {{ROWS_COMPACT}} rows in total. Clone them all with `git clone --depth 1 {{REPO}}.git`, or read single files from `https://raw.githubusercontent.com/marketlenstrade/polymarket-historical-data/main/<folder>/<file>`. The [download guide](https://marketlensdata.com/bulk-download) shows how to load a whole folder into one table.
 
 ## Data format
 
