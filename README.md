@@ -23,7 +23,7 @@ book = phd.book_at(events, "2026-12-12T15:02:30Z")  # the L2 book at any moment
 
 ## Any market, free API key
 
-Sign in at [marketlens.trade](https://marketlens.trade/?signin=1&utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data) to get a free key and export it as `MARKETLENS_API_KEY`. A free key reads every market open in the last 7 days, with 2M data rows once; Pro reads the full archive for $39/mo.
+Sign in at [marketlens.trade](https://marketlens.trade/?signin=1&utm_source=github&utm_medium=repo&utm_campaign=polymarket-historical-data) to get a free key and export it as `MARKETLENS_API_KEY`. A free key reads every market open in the last 7 days, with 2M data rows once; Pro reads the full archive for $39/mo; Archive is $149 once for 10B data rows that never expire, no subscription.
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -120,7 +120,7 @@ print(result.summary())
 
 **Is the data available as CSV?** The sample folders carry `markets.csv` and `snapshots.csv`. Every result is a pandas DataFrame, so `.to_csv()` writes any of it.
 
-**What does it cost?** The samples are free with no key. A free key reads every market open in the last 7 days with 2M data rows once. Pro reads the full archive for $39/mo.
+**What does it cost?** The samples are free with no key. A free key reads every market open in the last 7 days with 2M data rows once. Pro reads the full archive for $39/mo; Archive is $149 once for 10B data rows that never expire, no subscription.
 
 ## License
 
